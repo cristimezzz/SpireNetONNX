@@ -1,0 +1,45 @@
+name: Convert SpireNet weights
+
+on:
+  schedule:
+    - cron: '17 0 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: spirenet-release
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      PYTHONPATH: src
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Check upstream weights and published assets
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -m spirenet_onnx.sync check
+      - name: Install CPU dependencies
+        if: steps.check.outputs.count != '0'
+        run: |
+          python -m pip install torch==2.10.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install .
+      - name: Convert and validate all roles
+        if: steps.check.outputs.count != '0'
+        run: python -m spirenet_onnx.sync convert
+      - name: Upload, verify and publish
+        if: steps.check.outputs.count != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -m spirenet_onnx.sync publish

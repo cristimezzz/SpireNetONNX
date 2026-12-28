@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "spirenet-onnx"
+version = "0.1.0"
+description = "Verified single-state FP32 ONNX export of SpireNet releases"
+requires-python = ">=3.11,<3.13"
+dependencies = ["torch==2.10.0", "onnx==1.21.0", "onnxruntime==1.24.4", "numpy==2.4.6"]
+
+[project.optional-dependencies]
+test = ["pytest==9.2.0"]
+
+[project.scripts]
+spirenet-onnx = "spirenet_onnx.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
